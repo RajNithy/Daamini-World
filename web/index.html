@@ -415,8 +415,8 @@
     /* ==================== GAMEPLAY SHELL (STRICT 1280x720 — ZERO OVERFLOW!) ==================== */
     .game-shell {
       position: relative;
-      width: 1280px;
-      height: 720px;
+      width: 100%;
+      height: 100%;
       display: flex;
       flex-direction: column;
       z-index: 14;
@@ -725,21 +725,23 @@
     }
 
     .play-zone {
-      width: 974px;
-      height: 580px;
+      flex: 1;
+      width: auto;
+      height: 100%;
+      max-height: 600px;
+      padding: 0 18px 8px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       position: relative;
-      flex-shrink: 0;
     }
 
     /* ==================== CHUNKY STORYBOOK CARDS ==================== */
     .story-card {
       background: linear-gradient(180deg, #fffef9 0%, #fef7e5 100%);
       border: 4.5px solid #8c6a4a;
-      border-radius: 0;
+      border-radius: 22px;
       box-shadow: 0 7px 0 rgba(92, 58, 33, 0.28), 0 12px 22px rgba(0, 0, 0, 0.18), inset 0 5px 0 rgba(255, 255, 255, 0.92);
       display: flex;
       flex-direction: column;
@@ -1922,6 +1924,78 @@
       0%   { transform: scale(0.75); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
+  
+    /* ==================== FLUID FULL-BLEED GAME LAYOUTS (ZERO EMPTY SPACE!) ==================== */
+    .game-stage, .game-body {
+      flex: 1;
+      width: 100%;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 28px 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .letters-stage {
+      width: 100% !important;
+      max-width: 980px;
+      height: 556px !important;
+      column-gap: clamp(160px, 22%, 260px) !important;
+      padding: 8px 24px !important;
+    }
+    .letter-card-box { width: 210px !important; height: 150px !important; }
+    .letter-card-box img { width: 104px !important; height: 104px !important; }
+    .pic-card-box { width: 245px !important; height: 150px !important; }
+    .letters-stage.rows-4 .letter-card-box, .letters-stage.rows-4 .pic-card-box { height: 118px !important; }
+    .letters-stage.rows-5 .letter-card-box, .letters-stage.rows-5 .pic-card-box { height: 96px !important; }
+
+    .sort-open-wrap {
+      width: 100% !important;
+      max-width: 1080px;
+      height: 556px !important;
+      justify-content: space-evenly !important;
+      padding: 6px 16px !important;
+    }
+    .sort-items-row { grid-template-columns: repeat(4, 170px) !important; gap: 24px !important; }
+    .sort-items-row.cols-3 { grid-template-columns: repeat(3, 182px) !important; gap: 32px !important; }
+    .sort-items-row.cols-5 { grid-template-columns: repeat(5, 152px) !important; gap: 18px !important; }
+    .sort-items-row.cols-6 { grid-template-columns: repeat(6, 138px) !important; gap: 14px !important; }
+    .sort-items-row.cols-8 { grid-template-columns: repeat(4, 142px) !important; gap: 14px !important; }
+
+    .numbers-open-wrap {
+      width: 100% !important;
+      max-width: 1040px;
+      height: 545px !important;
+      gap: 24px !important;
+    }
+    .honeycomb-board { padding: 22px 24px !important; gap: 16px !important; }
+    .bee-3d-img { width: 84px !important; height: 84px !important; }
+
+    .addcolor-open-wrap {
+      width: 100% !important;
+      max-width: 1020px;
+      height: 560px !important;
+      justify-content: space-evenly !important;
+    }
+    .flower-stage { height: 430px !important; }
+    .flower-svg { width: 420px !important; height: 420px !important; }
+
+    .memory-grid {
+      width: 100% !important;
+      max-width: 980px;
+      height: 540px !important;
+      gap: 18px !important;
+    }
+    .memory-grid.cols-2 { max-width: 620px !important; height: 500px !important; }
+    .memory-grid.cols-3 { max-width: 840px !important; height: 515px !important; }
+    .memory-grid.cols-4 { max-width: 980px !important; height: 535px !important; }
+    .memory-grid.cols-5 { max-width: 1040px !important; height: 525px !important; gap: 14px !important; }
+    .memory-grid.cols-6 { max-width: 1080px !important; height: 545px !important; gap: 12px !important; }
+
+    .castle-board { width: 100% !important; max-width: 1020px; }
+    .cel-stage { max-width: 1220px !important; gap: 36px !important; }
+    .cel-storybook-card { max-width: 860px !important; }
+
   </style>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#38bdf8" />
@@ -4440,7 +4514,17 @@
     }, { once: true });
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').then((reg) => { reg.update(); }).catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=2', { updateViaCache: 'none' }).then((reg) => {
+          reg.update();
+          reg.addEventListener('updatefound', () => {
+            const nw = reg.installing;
+            if (nw) nw.addEventListener('statechange', () => {
+              if (nw.state === 'activated' && navigator.serviceWorker.controller) {
+                window.location.reload();
+              }
+            });
+          });
+        }).catch(() => {});
       });
     }
   </script>
