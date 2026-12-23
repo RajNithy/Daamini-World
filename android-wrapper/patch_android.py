@@ -99,9 +99,9 @@ public class MainActivity extends BridgeActivity {{
 ma.write_text(ma_code, encoding="utf-8")
 print("Patched MainActivity.java OK:", ma)
 
-# 4. Copy Daamini World app icon into mipmap folders
+# 4. Copy Daamini World app icon into mipmap folders (skip anydpi XML folder)
 for d in Path("android/app/src/main/res").glob("mipmap-*"):
-    if d.is_dir():
+    if d.is_dir() and "anydpi" not in d.name:
         for fname in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
             shutil.copy2("../web/icon-512.png", d / fname)
 print("Copied icons OK")
