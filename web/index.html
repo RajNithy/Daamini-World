@@ -40,8 +40,6 @@
       position: relative;
       width: 100vw;
       height: 100vh;
-      width: 100dvw;
-      height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -153,16 +151,16 @@
     #waterCanvas {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
+      width: 1280px;
+      height: 720px;
       pointer-events: none;
       z-index: 6;
     }
     #magicCanvas {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
+      width: 1280px;
+      height: 720px;
       pointer-events: none;
       z-index: 32;
     }
@@ -199,15 +197,15 @@
     /* ==================== HOME SCREEN (LIVING 3D WORLD MAP) ==================== */
     .home-map-stage {
       position: relative;
-      width: 100%;
-      height: 100%;
+      width: 1280px;
+      height: 720px;
       z-index: 10;
     }
     .home-map-img {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
+      width: 1280px;
+      height: 720px;
       object-fit: cover;
       display: block;
       z-index: 1;
@@ -604,9 +602,8 @@
 
     /* ==================== OPEN STAGE & LIVING CHARACTER RIG ==================== */
     .open-stage {
-      flex: 1;
-      width: 100%;
-      min-height: 0;
+      height: 614px;
+      width: 1280px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -731,8 +728,8 @@
       flex: 1;
       width: auto;
       height: 100%;
-      max-height: none;
-      padding: 0 22px 10px 8px;
+      max-height: 600px;
+      padding: 0 18px 8px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1624,8 +1621,8 @@
     /* ==================== SWIPEABLE PANORAMIC WORLD MAP (LEFT <-> RIGHT) ==================== */
     .world-viewport {
       position: relative;
-      width: 100%;
-      height: 100%;
+      width: 1280px;
+      height: 720px;
       overflow: hidden;
       z-index: 10;
       cursor: grab;
@@ -1642,7 +1639,7 @@
     .world-page {
       position: relative;
       width: 1280px;
-      height: 100%;
+      height: 720px;
       flex-shrink: 0;
     }
 
@@ -1714,13 +1711,13 @@
     .world-track {
       display: flex;
       width: 3840px;
-      height: 100%;
+      height: 720px;
       will-change: transform;
       transition: none;
     }
     .world-panel-img {
-      width: 100%;
-      height: 100%;
+      width: 1280px;
+      height: 720px;
       object-fit: cover;
       display: block;
       flex-shrink: 0;
@@ -1999,14 +1996,15 @@
     .cel-stage { max-width: 1220px !important; gap: 36px !important; }
     .cel-storybook-card { max-width: 860px !important; }
 
+  
+    /* ==================== FILL ANY PHONE / TABLET SCREEN ==================== */
+    #rootMount, .world-viewport, .home-map-stage, #waterCanvas, #magicCanvas { width: 100% !important; height: 100% !important; }
+    .world-track { height: 100% !important; }
   </style>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#38bdf8" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-512.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
 </head>
 <body>
   <div id="viewportShell">
@@ -2025,7 +2023,7 @@
       </div>
 
       <!-- Interactive Stage Mount -->
-      <div id="rootMount" style="position:relative; width:100%; height:100%; z-index:12;"></div>
+      <div id="rootMount" style="position:relative; width:1280px; height:720px; z-index:12;"></div>
 
       <!-- Living Water Ripples Canvas (Active on Home Map) -->
       <canvas id="waterCanvas" width="1280" height="720"></canvas>
@@ -2063,12 +2061,11 @@
     function fitStage16x9() {
       const app = document.getElementById('app');
       if (!app) return;
-      const vv = window.visualViewport;
-      const vw = Math.max(window.innerWidth || 0, vv ? Math.round(vv.width) : 0, document.documentElement.clientWidth || 0) || 1280;
-      const vh = Math.max(window.innerHeight || 0, vv ? Math.round(vv.height) : 0, document.documentElement.clientHeight || 0) || 720;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
       STAGE_SCALE = Math.min(vw / 1280, vh / 720);
-      STAGE_W = Math.max(1280, Math.ceil(vw / STAGE_SCALE));
-      STAGE_H = Math.max(720, Math.ceil(vh / STAGE_SCALE));
+      STAGE_W = Math.max(1280, Math.round(vw / STAGE_SCALE));
+      STAGE_H = Math.max(720, Math.round(vh / STAGE_SCALE));
       app.style.width = `${STAGE_W}px`;
       app.style.height = `${STAGE_H}px`;
       app.style.transform = `scale(${STAGE_SCALE})`;
@@ -2081,14 +2078,6 @@
       });
     }
     window.addEventListener('resize', fitStage16x9);
-    window.addEventListener('orientationchange', () => {
-      fitStage16x9();
-      setTimeout(fitStage16x9, 120);
-      setTimeout(fitStage16x9, 450);
-    });
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', fitStage16x9);
-    }
     fitStage16x9();
 
     // ==================== EMBEDDED ASSETS ====================
@@ -4370,7 +4359,7 @@
 
       function makeAmbient() {
         return {
-          x: Math.random() * STAGE_W, y: Math.random() * STAGE_H,
+          x: Math.random() * 1280, y: Math.random() * 720,
           vx: (Math.random() - 0.5) * 0.5, vy: -0.3 - Math.random() * 0.5,
           size: 4 + Math.random() * 6, phase: Math.random() * Math.PI * 2,
           speed: 0.03 + Math.random() * 0.04,
@@ -4435,7 +4424,7 @@
           }
           p.vx *= 0.96; p.vy = p.vy * 0.96 - 0.016;
           p.x += p.vx + Math.sin(p.phase) * 0.4; p.y += p.vy;
-          if (p.y < -15) { p.y = STAGE_H + 15; p.x = Math.random() * STAGE_W; p.vy = -0.35 - Math.random() * 0.45; }
+          if (p.y < -15) { p.y = 735; p.x = Math.random() * 1280; p.vy = -0.35 - Math.random() * 0.45; }
           if (p.x < -15) p.x = 1295;
           if (p.x > 1295) p.x = -15;
 
@@ -4479,8 +4468,8 @@
         app.addEventListener('pointermove', (ev) => {
           const pt = localCoords(ev);
           // True Multi-Layer 3D Parallax Tilt based on pointer position!
-          const nx = (pt.x / STAGE_W - 0.5) * 2;
-          const ny = (pt.y / STAGE_H - 0.5) * 2;
+          const nx = (pt.x / 1280 - 0.5) * 2;
+          const ny = (pt.y / 720 - 0.5) * 2;
           if (lSky) lSky.style.transform = `translate(${-nx * 7}px, ${-ny * 5}px)`;
           if (lClouds) lClouds.style.transform = `translate(${-nx * 14}px, ${-ny * 9}px)`;
           if (lFore) lFore.style.transform = `translate(${nx * 16}px, ${ny * 8}px)`;
@@ -4512,8 +4501,6 @@
 
     window.addEventListener('load', () => {
       fitStage16x9();
-      setTimeout(fitStage16x9, 200);
-      setTimeout(fitStage16x9, 700);
       document.getElementById('voiceUnlockBtn').addEventListener('click', (e) => {
         e.stopPropagation();
         unlockAudioOnGesture();
@@ -4524,14 +4511,18 @@
     });
   </script>
   <script>
-    window.addEventListener('pointerdown', () => {
-      if (screen.orientation && screen.orientation.lock) {
-        screen.orientation.lock('landscape').catch(() => {});
-      }
-    }, { once: true });
+    // Full screen needs a tap; hide the browser bars, then lock landscape.
+    function goFullScreen() {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      const lock = () => screen.orientation?.lock?.('landscape').catch(() => {});
+      if (!req || document.fullscreenElement || document.webkitFullscreenElement) return lock();
+      Promise.resolve(req.call(el)).then(lock).catch(() => {});
+    }
+    window.addEventListener('pointerup', goFullScreen);
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=3', { updateViaCache: 'none' }).then((reg) => {
+        navigator.serviceWorker.register('./sw.js?v=2', { updateViaCache: 'none' }).then((reg) => {
           reg.update();
           reg.addEventListener('updatefound', () => {
             const nw = reg.installing;
