@@ -1,4 +1,4 @@
-const CACHE_NAME = 'daamini-world-gh-v2';
+const CACHE_NAME = 'daamini-world-gh-v3';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
