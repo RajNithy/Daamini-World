@@ -1,0 +1,11 @@
+{
+  "appId": "com.daamini.world",
+  "appName": "Daamini World",
+  "webDir": "../web",
+  "backgroundColor": "#0d2b45",
+  "server": {
+    "url": "https://OWNER.github.io/REPO/",
+    "cleartext": false,
+    "androidScheme": "https"
+  }
+}
