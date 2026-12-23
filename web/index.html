@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daamini World — Kids Learning Game</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -52,8 +52,8 @@
       height: 720px;
       overflow: hidden;
       background: #4bb8f5;
-      border-radius: 22px;
-      box-shadow: 0 28px 72px rgba(0, 12, 36, 0.65), 0 0 0 4px rgba(255, 255, 255, 0.25);
+      border-radius: 0;
+      box-shadow: none;
       transform-origin: center center;
       flex-shrink: 0;
       perspective: 1200px;
@@ -585,7 +585,7 @@
       width: 72px;
       height: 72px;
       padding: 11px;
-      border-radius: 22px;
+      border-radius: 0;
       border: 4.5px solid #fff;
       background: radial-gradient(circle at 32% 28%, #ffe066, #ff9f1c 65%, #e8590c);
       box-shadow: 0 7px 0 rgba(180, 75, 0, 0.38), 0 12px 22px rgba(0, 0, 0, 0.22);
@@ -739,7 +739,7 @@
     .story-card {
       background: linear-gradient(180deg, #fffef9 0%, #fef7e5 100%);
       border: 4.5px solid #8c6a4a;
-      border-radius: 22px;
+      border-radius: 0;
       box-shadow: 0 7px 0 rgba(92, 58, 33, 0.28), 0 12px 22px rgba(0, 0, 0, 0.18), inset 0 5px 0 rgba(255, 255, 255, 0.92);
       display: flex;
       flex-direction: column;
@@ -864,7 +864,7 @@
       aspect-ratio: 1 / 1;
       background: rgba(255, 254, 248, 0.52);
       border: 3.5px dashed rgba(140, 106, 74, 0.48);
-      border-radius: 22px;
+      border-radius: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1106,7 +1106,7 @@
       position: absolute;
       inset: 0;
       backface-visibility: hidden;
-      border-radius: 22px;
+      border-radius: 0;
       border: 4px solid #fff;
       display: flex;
       flex-direction: column;
@@ -1978,13 +1978,26 @@
   <script>
     // ==================== RESPONSIVE 1280x720 16:9 SCALER ====================
     let STAGE_SCALE = 1;
+    let STAGE_W = 1280;
+    let STAGE_H = 720;
     function fitStage16x9() {
       const app = document.getElementById('app');
       if (!app) return;
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       STAGE_SCALE = Math.min(vw / 1280, vh / 720);
+      STAGE_W = Math.max(1280, Math.round(vw / STAGE_SCALE));
+      STAGE_H = Math.max(720, Math.round(vh / STAGE_SCALE));
+      app.style.width = `${STAGE_W}px`;
+      app.style.height = `${STAGE_H}px`;
       app.style.transform = `scale(${STAGE_SCALE})`;
+      ['waterCanvas', 'magicCanvas'].forEach(id => {
+        const c = document.getElementById(id);
+        if (c && (c.width !== STAGE_W || c.height !== STAGE_H)) {
+          c.width = STAGE_W;
+          c.height = STAGE_H;
+        }
+      });
     }
     window.addEventListener('resize', fitStage16x9);
     fitStage16x9();
@@ -2768,7 +2781,7 @@
     function renderHome() {
       document.getElementById('waterCanvas').style.display = 'block';
       const root = document.getElementById('rootMount');
-      const MAX_SCROLL = 2560; // 3840 - 1280
+      const MAX_SCROLL = Math.max(0, 3840 - STAGE_W);
 
       root.innerHTML = `
         <div class="world-viewport" id="worldViewport">
@@ -4420,11 +4433,14 @@
     });
   </script>
   <script>
+    window.addEventListener('pointerdown', () => {
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(() => {});
+      }
+    }, { once: true });
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').then((reg) => {
-          reg.update();
-        }).catch(() => {});
+        navigator.serviceWorker.register('./sw.js').then((reg) => { reg.update(); }).catch(() => {});
       });
     }
   </script>
